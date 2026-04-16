@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Numbering Game</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial, sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+overflow:hidden;
+}
+
+.container{
+width:450px;
+padding:30px;
+border-radius:25px;
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(15px);
+box-shadow:0 0 25px rgba(0,255,255,.3);
+color:white;
+text-align:center;
+animation:fade 1s ease;
+}
+
+h1{
+color:#00ffff;
+margin-bottom:15px;
+text-shadow:0 0 15px cyan;
+}
+
+#intro{
+font-size:28px;
+animation:zoom 1.5s infinite alternate;
+}
+
+#gameBox,#resultBox{
+display:none;
+}
+
+.question{
+font-size:32px;
+font-weight:bold;
+margin:20px 0;
+line-height:45px;
+}
+
+input{
+width:100%;
+padding:14px;
+font-size:22px;
+border:none;
+outline:none;
+border-radius:15px;
+text-align:center;
+}
+
+button{
+margin-top:15px;
+width:100%;
+padding:14px;
+font-size:20px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+color:white;
+background:linear-gradient(45deg,#00ffff,#0099ff);
+transition:.3s;
+}
+
+button:hover{
+transform:scale(1.05);
+}
+
+.timer,.score,.count{
+margin-top:12px;
+font-size:20px;
+}
+
+#msg{
+margin-top:15px;
+font-size:24px;
+}
+
+canvas{
+margin-top:20px;
+background:white;
+border-radius:15px;
+padding:10px;
+}
+
+@keyframes fade{
+from{opacity:0;transform:translateY(40px);}
+to{opacity:1;transform:translateY(0);}
+}
+
+@keyframes zoom{
+from{transform:scale(1);}
+to{transform:scale(1.12);}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="intro">🎮 Loading Math Challenge...</div>
+
+<div id="gameBox">
+<h1>⚡ Hard Math Game</h1>
+
+<div class="count">Question: <span id="qno">1</span>/10</div>
+
+<div class="question" id="question"></div>
+
+<input type="number" id="answer" placeholder="Enter Answer">
+
+<button onclick="checkAnswer()">Submit</button>
+
+<div class="timer">⏳ Time Left: <span id="time">10</span>s</div>
+
+<div class="score">🏆 Score: <span id="score">0</span></div>
+
+<div id="msg"></div>
+</div>
+
+<div id="resultBox">
+<h1>📊 Final Result</h1>
+<p style="font-size:22px;">Your Score: <span id="finalScore"></span>/10</p>
+<canvas id="myChart" width="350" height="250"></canvas>
+<button onclick="location.reload()">🔄 Play Again</button>
+</div>
+
+</div>
+
+<script>
+let score=0;
+let qCount=0;
+let totalQuestions=10;
+let timeLeft=10;
+let timer;
+let currentAnswer=0;
+
+setTimeout(()=>{
+document.getElementById("intro").style.display="none";
+document.getElementById("gameBox").style.display="block";
+generateQuestion();
+},2200);
+
+function rand(min,max){
+return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function generateQuestion(){
+
+if(qCount>=totalQuestions){
+showResult();
+return;
+}
+
+qCount++;
+document.getElementById("qno").innerText=qCount;
+document.getElementById("answer").value="";
+document.getElementById("msg").innerHTML="";
+timeLeft=10;
+document.getElementById("time").innerText=timeLeft;
+
+let question="";
+
+if(qCount<=2){
+let a=rand(20,60), b=rand(10,40);
+question=`${a} + ${b} = ?`;
+currentAnswer=a+b;
+}
+
+else if(qCount<=4){
+let a=rand(10,30), b=rand(2,9);
+question=`${a} × ${b} = ?`;
+currentAnswer=a*b;
+}
+
+else if(qCount<=6){
+let a=rand(50,100), b=rand(10,40), c=rand(2,9);
+question=`(${a} - ${b}) × ${c} = ?`;
+currentAnswer=(a-b)*c;
+}
+
+else if(qCount<=8){
+let a=rand(2,9), b=rand(2,5), c=rand(10,30);
+question=`(${a}² + ${c}) - ${b} = ?`;
+currentAnswer=(a*a+c)-b;
+}
+
+else{
+let a=rand(5,15), b=rand(2,5), c=rand(3,9);
+question=`(${a} × ${b}) + (${c}²) = ?`;
+currentAnswer=(a*b)+(c*c);
+}
+
+document.getElementById("question").innerHTML=question;
+
+clearInterval(timer);
+
+timer=setInterval(()=>{
+timeLeft--;
+document.getElementById("time").innerText=timeLeft;
+
+if(timeLeft<=0){
+clearInterval(timer);
+document.getElementById("msg").innerHTML="❌ Time Up!";
+setTimeout(generateQuestion,1000);
+}
+},1000);
+}
+
+function checkAnswer(){
+
+let ans=Number(document.getElementById("answer").value);
+
+clearInterval(timer);
+
+if(ans===currentAnswer){
+score++;
+document.getElementById("score").innerText=score;
+document.getElementById("msg").innerHTML="✅ Correct";
+}else{
+document.getElementById("msg").innerHTML=`❌ Wrong (Ans: ${currentAnswer})`;
+}
+
+setTimeout(generateQuestion,1000);
+}
+
+function showResult(){
+
+document.getElementById("gameBox").style.display="none";
+document.getElementById("resultBox").style.display="block";
+document.getElementById("finalScore").innerText=score;
+
+new Chart(document.getElementById("myChart"),{
+type:"doughnut",
+data:{
+labels:["Correct","Wrong"],
+datasets:[{
+data:[score,totalQuestions-score],
+borderWidth:2
+}]
+},
+options:{
+responsive:false
+}
+});
+}
+</script>
+
+</body>
+</html>
